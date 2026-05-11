@@ -10,6 +10,7 @@ const Home: React.FC = () => {
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const { trips } = useTrips();
 
@@ -18,16 +19,20 @@ const Home: React.FC = () => {
     const timer = setTimeout(async () => {
       if (search.trim().length > 2) {
         setIsLoading(true);
+        setError(null);
         try {
           const cities = await weatherService.searchCity(search);
           setResults(cities);
-        } catch (error) {
-          console.error(error);
+        } catch (err: any) {
+          console.error(err);
+          setError(err.message || "Xatolik yuz berdi");
+          setResults([]);
         } finally {
           setIsLoading(false);
         }
       } else {
         setResults([]);
+        setError(null);
       }
     }, 500);
 
@@ -86,12 +91,17 @@ const Home: React.FC = () => {
             </div>
 
             {/* Search Results Dropdown */}
-            {results.length > 0 && (
+            {(results.length > 0 || error) && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="absolute top-full left-0 right-0 mt-2 glass rounded-2xl overflow-hidden z-50 divide-y divide-white/10"
               >
+                {error && (
+                  <div className="px-6 py-4 text-orange-400 text-sm font-bold bg-red-500/10 backdrop-blur-md">
+                    {error}
+                  </div>
+                )}
                 {results.map((city, idx) => (
                   <button 
                     key={idx}

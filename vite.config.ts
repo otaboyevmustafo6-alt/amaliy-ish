@@ -8,7 +8,12 @@ export default defineConfig(({mode}) => {
   return {
     plugins: [react(), tailwindcss()],
     define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY),
+      'import.meta.env.VITE_OPENWEATHER_API_KEY': JSON.stringify(
+        env.VITE_OPENWEATHER_API_KEY && env.VITE_OPENWEATHER_API_KEY !== 'YOUR_OPENWEATHER_API_KEY' 
+          ? env.VITE_OPENWEATHER_API_KEY 
+          : (process.env.VITE_OPENWEATHER_API_KEY || '')
+      ),
     },
     resolve: {
       alias: {

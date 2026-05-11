@@ -1,14 +1,26 @@
 import axios from 'axios';
 import { WeatherData, ForecastDay } from '../types';
 
-/** @ts-ignore */
-const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+
+const handleApiError = (error: any) => {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status === 401) {
+      throw new Error("OpenWeather API kaliti noto'g'ri yoki hali faollashmagan. Agar yangi kalit yaratgan bo'lsangiz, u 1-2 soatdan keyin ishga tushishi mumkin. Iltimos, Sozlamalar (Secrets) bo'limida VITE_OPENWEATHER_API_KEY ni tekshiring.");
+    }
+    if (error.response?.status === 429) {
+      throw new Error("API so'rovlar limiti tugadi (Free plan).");
+    }
+  }
+  throw error;
+};
 
 export const weatherService = {
   getWeather: async (lat: number, lon: number): Promise<WeatherData> => {
-    if (!API_KEY || API_KEY === 'YOUR_OPENWEATHER_API_KEY') {
-      throw new Error("Iltimos, OpenWeather API kalitini kiriting.");
+    /** @ts-ignore */
+    const key = import.meta.env.VITE_OPENWEATHER_API_KEY;
+    if (!key || key === 'YOUR_OPENWEATHER_API_KEY' || key.trim() === '') {
+      throw new Error("OpenWeather API kaliti topilmadi. Iltimos, Sozlamalar (Secrets) menyusidan VITE_OPENWEATHER_API_KEY ni qo'shing.");
     }
 
     try {
@@ -17,7 +29,7 @@ export const weatherService = {
         params: {
           lat,
           lon,
-          appid: API_KEY,
+          appid: key,
           units: 'metric',
           lang: 'uz',
         },
@@ -28,7 +40,7 @@ export const weatherService = {
         params: {
           lat,
           lon,
-          appid: API_KEY,
+          appid: key,
           units: 'metric',
           lang: 'uz',
         },
@@ -58,23 +70,29 @@ export const weatherService = {
       };
     } catch (error) {
       console.error('Weather fetch error:', error);
-      throw error;
+      return handleApiError(error);
     }
   },
 
   searchCity: async (query: string) => {
+    /** @ts-ignore */
+    const key = import.meta.env.VITE_OPENWEATHER_API_KEY;
+    if (!key || key === 'YOUR_OPENWEATHER_API_KEY' || key.trim() === '') {
+      throw new Error("OpenWeather API kaliti kiritilmagan.");
+    }
+
     try {
       const res = await axios.get('https://api.openweathermap.org/geo/1.0/direct', {
         params: {
           q: query,
           limit: 5,
-          appid: API_KEY,
+          appid: key,
         },
       });
       return res.data;
     } catch (error) {
       console.error('City search error:', error);
-      throw error;
+      return handleApiError(error);
     }
   }
 };
