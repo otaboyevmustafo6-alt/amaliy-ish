@@ -1,0 +1,8 @@
+{
+  "name": "SayohatPlan",
+  "description": "Zamonaviy sayohat rejalashtiruvchisi va ob-havo ilovasi. Shaharlarni qidirish, ob-havo ma'lumotlari va AI tavsiyalari.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}
